@@ -193,3 +193,65 @@ python app/dashboard_regiones.py
 *(Se completará tras el análisis comparativo de los episodios históricos de El Niño en los departamentos del Perú).*
 
 **Universidad Nacional Agraria La Molina** · Lenguaje de Programación II · Grupo 5 · 2026-II
+
+## Reproduccion del componente regional SENAMHI
+
+### Datos utilizados
+
+- Fuente: Observatorio SENAMHI.
+- Periodo: enero de 2023 a diciembre de 2024.
+- 24 estaciones meteorologicas.
+- Costa: 5 estaciones.
+- Sierra: 13 estaciones.
+- Selva: 6 estaciones.
+
+### Archivos principales
+
+- data/config/estaciones_senamhi.csv
+- data/processed/clima_regional_senamhi.csv
+- etl/ingesta_regional.py
+- docs/diccionario_regional.md
+
+### Instrucciones de ejecucion
+
+Desde la raiz del repositorio:
+
+    pip install -r requirements.txt
+    python comparacion_climatica.py
+    python cobertura_regional.py
+    python validar_regional.py
+    python -m unittest discover -s tests
+
+Estos comandos permiten reproducir el analisis desde
+el CSV incluido en el repositorio, sin nuevas descargas.
+
+Para reconstruir la base desde los registros diarios
+originales almacenados en cache:
+
+    python reconstruir_regional.py
+
+La reconstruccion requiere los archivos diarios locales.
+
+### Resultados de validacion
+
+- 600 registros regionales.
+- 300 comparaciones interanuales.
+- 516 registros con precipitacion valida.
+- 100% de coincidencia temporal con NOAA e IGP.
+- Sin duplicados.
+- 9 pruebas automatizadas aprobadas.
+
+La reproduccion del analisis fue comprobada desde
+una copia limpia del repositorio.
+
+### Limitaciones
+
+- Callao no presenta observaciones.
+- Una estacion no representa todo un departamento.
+- La clasificacion geografica es aproximada.
+- Los datos faltantes no se reemplazan por cero.
+- Se calculan diferencias interanuales, no anomalias
+  climatologicas respecto a una normal historica.
+- El permiso de publicacion publica de los datos
+  no ha sido confirmado.
+

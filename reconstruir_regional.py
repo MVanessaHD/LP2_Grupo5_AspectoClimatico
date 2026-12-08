@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 from pathlib import Path
 
 from etl.ingesta_regional import (
@@ -7,7 +7,7 @@ from etl.ingesta_regional import (
 )
 
 estaciones = pd.read_csv(
-    "data/raw/senamhi/disponibilidad_historica.csv",
+    "data/config/estaciones_senamhi.csv",
     dtype={"stationId": str}
 )
 
