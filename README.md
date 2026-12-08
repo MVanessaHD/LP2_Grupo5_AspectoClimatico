@@ -12,6 +12,8 @@
 
 **Grupo 5 · La Molina, Lima, Perú**
 
+</div>
+
 ## 📑 Contenido
 
 1. [Descripción del proyecto](#-descripción-del-proyecto)
