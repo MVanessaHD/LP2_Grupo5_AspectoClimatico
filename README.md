@@ -1,3 +1,7 @@
+<div align="center">
+
+<img src="images/logo_UNALM.png" alt="Logo UNALM" width="130">
+
 # 🌊 Impacto Climático del Fenómeno El Niño por Departamentos del Perú
 
 **Pipeline ETL en Python · Integración de Datos Climáticos · Análisis Regional y Dashboard**
