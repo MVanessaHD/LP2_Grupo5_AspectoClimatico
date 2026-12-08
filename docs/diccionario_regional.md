@@ -145,3 +145,49 @@ El analisis es exploratorio y no demuestra causalidad.
 No se dispone de una normal climatologica historica.
 El permiso de publicacion publica de los datos no ha sido confirmado.
 
+
+## Clasificacion por regiones naturales
+
+El archivo data/config/estaciones_senamhi.csv contiene
+las 24 estaciones utilizadas, sus identificadores,
+coordenadas, altitud y region natural.
+
+Distribucion:
+- Costa: 5 estaciones.
+- Sierra: 13 estaciones.
+- Selva: 6 estaciones.
+
+La clasificacion se asigno individualmente considerando
+la ubicacion geografica, altitud y contexto territorial
+de cada estacion, no solamente su departamento.
+
+Es una clasificacion operativa aproximada, no validada
+mediante cartografia oficial de regiones naturales.
+
+Callao no tiene estacion seleccionada ni mediciones.
+
+## Cobertura efectiva de las observaciones
+
+El archivo cobertura_regional_senamhi.csv se genera
+ejecutando python cobertura_regional.py.
+
+De las 600 combinaciones departamento-mes:
+- 563 tienen temperatura maxima valida.
+- 560 tienen temperatura minima valida.
+- 516 tienen precipitacion valida.
+- 562 tienen humedad relativa valida.
+
+Apurimac tiene 15 meses con registros y 14 meses
+con precipitacion valida.
+
+Ayacucho tiene 23 meses con registros.
+Callao no tiene observaciones.
+Amazonas tiene 7 meses con precipitacion valida.
+
+Los valores NaN representan datos faltantes y no
+deben interpretarse como precipitacion de 0 mm.
+
+La cantidad de estaciones por region natural es
+desigual. Los resultados describen las estaciones
+seleccionadas y no necesariamente toda la region.
+
