@@ -4,68 +4,75 @@
 
 # 🌊 Impacto Climático del Fenómeno El Niño por Departamentos del Perú
 
-**Pipeline ETL en Python · Integración de Datos Climáticos · Análisis Regional y Dashboard**
+**Pipeline ETL en Python · Integración de Datos Climáticos · Análisis Regional y Visualización**
 
-*Universidad Nacional Agraria La Molina*
-
+*Universidad Nacional Agraria La Molina*  
 *Facultad de Economía y Planificación · Departamento Académico de Estadística e Informática*
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Datos-Pandas-150458?logo=pandas&logoColor=white)
+![ETL](https://img.shields.io/badge/Arquitectura-Pipeline%20ETL-006432)
+![GitHub Flow](https://img.shields.io/badge/Flujo-GitHub%20Flow-181717?logo=github&logoColor=white)
+![Curso](https://img.shields.io/badge/Curso-Lenguaje%20de%20Programaci%C3%B3n%20II-orange)
+![Ciclo](https://img.shields.io/badge/Ciclo-2026--II-blue)
 
 **Grupo 5 · La Molina, Lima, Perú**
 
 </div>
 
+---
+
 ## 📑 Contenido
 
 1. [Descripción del proyecto](#-descripción-del-proyecto)
-
 2. [Fuentes de información](#-fuentes-de-información)
-
 3. [Equipo de trabajo y roles](#-equipo-de-trabajo-y-roles)
-
 4. [Arquitectura del pipeline ETL](#-arquitectura-del-pipeline-etl)
-
 5. [Estructura del repositorio](#-estructura-del-repositorio)
-
 6. [Flujo de trabajo en GitHub (GitHub Flow)](#-flujo-de-trabajo-en-github-github-flow)
-
 7. [Instalación y ejecución](#-instalación-y-ejecución)
-
 8. [Resultados y visualización regional](#-resultados-y-visualización-regional)
-
 9. [Conclusiones](#-conclusiones)
+
+---
 
 ## 🎯 Descripción del proyecto
 
 Este proyecto implementa un **flujo automatizado de extracción, depuración, integración y análisis de datos (ETL)** para cuantificar y comparar el **impacto climático del Fenómeno El Niño en los 24 departamentos del Perú y la Provincia Constitucional del Callao**.
 
-A partir de indicadores oceánicos y atmosféricos históricos (anomalías térmicas y vientos alisios) cruzados con registros meteorológicos territoriales, el sistema permite analizar cómo varían las precipitaciones y temperaturas en cada región durante episodios históricos de El Niño.
+A partir de indicadores oceánicos y atmosféricos históricos (anomalías térmicas y vientos alisios) cruzados con registros meteorológicos territoriales de 2023 y 2024, el sistema permite analizar cómo varían las precipitaciones y temperaturas en cada región durante la evolución y disipación de un episodio de El Niño.
 
 ### Objetivos
 
 * 🌐 **Automatizar la adquisición de datos** desde múltiples portales científicos y meteorológicos oficiales (NOAA, IGP y SENAMHI).
+* 🧹 **Depurar e integrar series espacio-temporales**, vinculando indicadores macro del Pacífico con variables climáticas por departamento y periodo (`anio_mes`).
+* 📊 **Cuantificar el impacto territorial**, clasificando variaciones interanuales (exceso relativo de lluvias, déficit relativo de lluvias, variaciones térmicas) y presentándolas en un cuaderno reproducible.
+* 🌿 **Colaborar mediante GitHub Flow**, desarrollando cada etapa del pipeline en ramas independientes integradas vía *Pull Requests* con pruebas unitarias automatizadas.
 
-* 🧹 **Depurar e integrar series espacio-temporales**, vinculando indicadores macro del Pacífico con variables climáticas por departamento y periodo (`año_mes`).
-
-* 📊 **Cuantificar el impacto territorial**, clasificando anomalías regionales (exceso de lluvias, déficit hídrico/sequía, variaciones térmicas) y presentándolas en una vista interactiva.
+---
 
 ## 🛰️ Fuentes de información
 
-| Fuente | Institución | Variables extraídas | Granularidad | 
-| ----- | ----- | ----- | ----- | 
-| [**NOAA CPC**](https://www.cpc.ncep.noaa.gov/data/indices/) | National Oceanic and Atmospheric Administration | Índices históricos de vientos alisios (zonal wind), TSM en regiones Niño (Niño 1+2, Niño 3.4) y ONI. | Mensual (Serie histórica) | 
-| [**IGP**](http://met.igp.gob.pe/variabclim/indices.html) | Instituto Geofísico del Perú | Índice Costero El Niño (ICEN) e índices E y C para monitoreo de El Niño costero. | Mensual (Costa peruana) | 
-| [**SENAMHI**](https://observatorio.senamhi.gob.pe) | Servicio Nacional de Meteorología e Hidrología del Perú | Registros y anomalías de precipitación y temperatura máxima/mínima por departamento. | Mensual / Regional (24 deptos. + Callao) | 
+| Fuente | Institución | Variables extraídas | Granularidad |
+| :--- | :--- | :--- | :--- |
+| [**NOAA CPC**](https://www.cpc.ncep.noaa.gov/data/indices/) | National Oceanic and Atmospheric Administration | Índices históricos de vientos alisios a 850 mb (`wpac850`, `cpac850`, `epac850`), TSM en regiones Niño (`Niño 1+2`, `Niño 3.4`) y ONI. | Mensual (1950–2026) |
+| [**IGP**](http://met.igp.gob.pe/variabclim/indices.html) | Instituto Geofísico del Perú | Índice Costero El Niño (ICEN) y clasificación oficial ENFEN de magnitud térmica costera. | Mensual (Costa peruana) |
+| [**SENAMHI**](https://observatorio.senamhi.gob.pe) | Servicio Nacional de Meteorología e Hidrología del Perú | Registros mensuales de precipitación acumulada, temperatura máxima, temperatura mínima y humedad relativa por departamento. | Mensual / Regional (2023–2024, 24 deptos. + Callao) |
+
+---
 
 ## 👥 Equipo de trabajo y roles
 
-| N° | Integrante | Usuario GitHub | Rol en el pipeline ETL | 
-| ----- | ----- | ----- | ----- | 
-| 1 | Alva Aquino, Brian | `@blolchevere-ctrl` | Extracción y estructuración de índices oceánicos/atmosféricos (NOAA + IGP) | 
-| 2 | Chavez Cuzcano, Victor Javier | `@jchest771-stack` | Extracción y estructuración de variables climáticas por departamento (SENAMHI) | 
-| 3 | Meza Asto, Angel David | `@AngelMol0810` | Limpieza, estandarización e integración espacio-temporal (`merge` de fuentes) | 
-| 4 | Huamaní Diestra, Miriam Vanessa | `@MVanessaHD` | Análisis comparativo regional, aplicación/dashboard interactivo y documentación | 
+| N° | Integrante | Usuario GitHub | Rol en el pipeline ETL |
+| :-: | :--- | :---: | :--- |
+| 1 | Alva Aquino, Brian | `@blolchevere-ctrl` | Extracción y estructuración de índices oceánicos/atmosféricos (NOAA + IGP) |
+| 2 | Chavez Cuzcano, Victor Javier | `@jchest771-stack` | Extracción, validación y estructuración de variables climáticas por departamento (SENAMHI) |
+| 3 | Meza Asto, Angel David | `@AngelMol0810` | Limpieza, estandarización e integración espacio-temporal (`merge` de fuentes) |
+| 4 | Huamaní Diestra, Miriam Vanessa | `@MVanessaHD` | Análisis comparativo regional en Jupyter Notebook, visualizaciones y documentación |
 
 **Docente:** Vargas Paredes, Ana Cecilia
+
+---
 
 ## 🏗️ Arquitectura del pipeline ETL
 
@@ -80,14 +87,14 @@ flowchart LR
     end
 
     subgraph ETL["2. Extracción, Limpieza e Integración"]
-        E1[ingesta_oceanica.py]
-        E2[ingesta_regional.py]
-        E3{{integracion_datos.py\nCruce por anio_mes y depto}}
+        E1[etl/ingesta_oceanica.py]
+        E2[etl/ingesta_regional.py]
+        E3{{etl/integracion_datos.py\nCruce por anio_mes y depto}}
     end
 
     subgraph Salida["3. Producto Analítico"]
         D1[(dataset_peru_elnino.csv)]
-        A1[📊 Análisis y App Regional\nComparación por departamentos]
+        A1[📊 analisis_exploratorio.ipynb\nComparación por departamentos]
     end
 
     F1 & F2 --> E1
@@ -95,19 +102,18 @@ flowchart LR
     E1 & E2 --> E3
     E3 --> D1
     D1 --> A1
-
 ```
 
 ### Módulos del sistema
 
-| Módulo | Responsabilidad | Entrada | Salida | 
-| ----- | ----- | ----- | ----- | 
-| `etl/ingesta_oceanica.py` | Descarga y parseo de series históricas de NOAA e IGP. | URLs / Archivos CPC e IGP | `data/raw/oceanico_mensual.csv` | 
-| `etl/ingesta_regional.py` | Extracción y estructuración de datos departamentales de SENAMHI. | Portal Observatorio SENAMHI | `data/raw/senamhi_departamentos.csv` | 
-| `etl/integracion_datos.py` | Limpieza de nulos, homologación de departamentos y cruce (`merge`). | CSVs crudos en `data/raw/` | `data/processed/dataset_peru_elnino.csv` | 
-| `app/dashboard_regiones.py` | Visualización interactiva por departamento y evento histórico. | `dataset_peru_elnino.csv` | Interfaz web / Reporte analítico | 
+| Módulo | Responsabilidad | Entrada | Salida |
+| :--- | :--- | :--- | :--- |
+| `etl/ingesta_oceanica.py` | Descarga y parseo de series históricas de NOAA e IGP. | URLs / Archivos CPC e IGP | `data/processed/indicadores_oceanicos_noaa_igp.csv` |
+| `etl/ingesta_regional.py` | Extracción y agregación mensual de estaciones SENAMHI. | API Observatorio SENAMHI | `data/processed/clima_regional_senamhi.csv` |
+| `etl/integracion_datos.py` | Limpieza de nulos, homologación y cruce (`merge`). | CSVs en `data/processed/` | `data/processed/dataset_peru_elnino.csv` |
+| `analisis_exploratorio.ipynb` | Análisis estadístico comparativo y generación de gráficos. | `dataset_peru_elnino.csv` | Tablas y figuras en `images/` |
 
-## 📁 Estructura del repositorio
+---
 
 ## 📁 Estructura del repositorio
 
@@ -142,7 +148,7 @@ LP2_Grupo5_AspectoClimatico/
 │   ├── test_ingesta_regional.py                # Pruebas unitarias del módulo SENAMHI
 │   └── test_integracion_datos.py               # Pruebas de integridad del dataset final
 ├── clasificar_estaciones.py                    # Asignación de región natural (Costa, Sierra, Selva)
-├── cobertura_regional.py                       # Cálculo de cobertura de observaciones por región
+├── cobertura_regional.py                     # Cálculo de cobertura de observaciones por región
 ├── comparacion_climatica.py                    # Cálculo de diferencias interanuales 2024 vs. 2023
 ├── descarga_prioritaria.py                     # Script de descarga controlada desde SENAMHI
 ├── reconstruir_regional.py                     # Reconstrucción desde caché local sin internet
@@ -150,8 +156,9 @@ LP2_Grupo5_AspectoClimatico/
 ├── analisis_exploratorio.ipynb                 # Cuaderno principal de análisis y visualización
 ├── requirements.txt                            # Dependencias del proyecto en Python
 └── README.md                                   # Documentación general del repositorio
-
 ```
+
+---
 
 ## 🌿 Flujo de trabajo en GitHub (GitHub Flow)
 
@@ -173,40 +180,73 @@ gitGraph
     merge feature/ingesta-senamhi id: "PR #2"
     merge feature/etl-integracion id: "PR #3"
     branch feature/app-regional
-    commit id: "feat: analisis y dashboard"
+    commit id: "feat: analisis y graficos"
     checkout main
     merge feature/app-regional id: "PR #4"
-
 ```
 
 ### Distribución de ramas
 
-| Integrante | Rama de trabajo | Archivos principales | 
-| ----- | ----- | ----- | 
-| **Integrante 1** (`@blolchevere-ctrl`) | `feature/ingesta-noaa-igp` | `etl/ingesta_oceanica.py` | 
-| **Integrante 2** (`@jchest771-stack`) | `feature/ingesta-senamhi` | `etl/ingesta_regional.py` | 
-| **Integrante 3** (`@AngelMol0810`) | `feature/etl-integracion` | `etl/integracion_datos.py` | 
-| **Integrante 4** (`@MVanessaHD`) | `feature/app-regional` | `app/dashboard_regiones.py`, `analisis_exploratorio.ipynb`, `README.md` | 
+| Integrante | Rama de trabajo | Archivos principales |
+| :--- | :--- | :--- |
+| **Integrante 1** (`@blolchevere-ctrl`) | `feature/ingesta-noaa-igp` | `etl/ingesta_oceanica.py`, `etl/resumen_eventos_historicos.py`, `tests/test_ingesta_oceanica.py` |
+| **Integrante 2** (`@jchest771-stack`) | `feature/ingesta-senamhi` | `etl/ingesta_regional.py`, `comparacion_climatica.py`, `cobertura_regional.py`, `tests/test_ingesta_regional.py` |
+| **Integrante 3** (`@AngelMol0810`) | `feature/etl-integracion` | `etl/integracion_datos.py`, `tests/test_integracion_datos.py` |
+| **Integrante 4** (`@MVanessaHD`) | `feature/app-regional` | `analisis_exploratorio.ipynb`, `images/*.png`, `README.md` |
+
+---
 
 ## 🚀 Instalación y ejecución
 
-```
-# 1. Clonar el repositorio (reemplaza con la URL real de tu repositorio)
+### 1. Clonar el repositorio e instalar dependencias
+
+Desde la raíz del proyecto en Git Bash o terminal, instala las librerías listadas en `requirements.txt`:
+
+```bash
 git clone https://github.com/MVanessaHD/LP2_Grupo5_AspectoClimatico.git
 cd LP2_Grupo5_AspectoClimatico
+pip install -r requirements.txt
+```
 
-# 2. Instalar dependencias
-pip install pandas requests beautifulsoup4 plotly dash
+### 2. Reproducir cálculos, integración y pruebas (sin nuevas descargas)
 
-# 3. Ejecutar el pipeline ETL (en orden)
-python etl/ingesta_oceanica.py
-python etl/ingesta_regional.py
+El repositorio ya incluye los archivos procesados en `data/processed/`, por lo que puedes verificar toda la comparación interanual, el cruce de fuentes y las pruebas automatizadas sin volver a consultar las APIs externas:
+
+```bash
+# Generar tablas de comparación interanual y cobertura
+python comparacion_climatica.py
+python cobertura_regional.py
+
+# Ejecutar el cruce maestro (NOAA + IGP + SENAMHI)
 python etl/integracion_datos.py
 
-# 4. Iniciar la aplicación regional
-python app/dashboard_regiones.py
-
+# Validar consistencia de tablas y correr las pruebas unitarias
+python validar_regional.py
+python -m unittest discover -s tests
 ```
+
+### 3. Ejecutar el análisis regional en Jupyter Notebook
+
+Para visualizar las tablas comparativas y generar los gráficos por departamento y región natural:
+
+```bash
+jupyter notebook analisis_exploratorio.ipynb
+```
+
+### 4. Reconstrucción completa desde fuentes o caché local (opcional)
+
+* **Desde internet (APIs de NOAA, IGP y SENAMHI):**
+  ```bash
+  python etl/ingesta_oceanica.py
+  python descarga_prioritaria.py
+  python etl/integracion_datos.py
+  ```
+* **Desde caché local sin conexión (requiere registros diarios en `data/raw/senamhi/cache/`):**
+  ```bash
+  python reconstruir_regional.py
+  ```
+
+---
 
 ## 📊 Resultados y visualización regional
 
@@ -256,69 +296,6 @@ El pipeline consolidó **600 registros mensuales** (enero de 2023 a diciembre de
 
 * **Representatividad muestral:** Cada departamento está representado por una estación meteorológica seleccionada en SENAMHI (5 en Costa, 13 en Sierra y 6 en Selva; Callao no cuenta con estación), por lo que los promedios describen dicha muestra y no la totalidad territorial de cada región.
 * **Diferencias interanuales vs. anomalías climatológicas:** Las variaciones calculadas comparan 2024 contra 2023 (`valor_2024 - valor_2023`) y no respecto a una normal climatológica histórica de 30 años; los valores faltantes (`NaN`) se conservan sin imputación y las trazas (`T`) se aproximan a `0.05 mm`.
-
----
-
-## Reproduccion del componente regional SENAMHI
-
-### Datos utilizados
-
-- Fuente: Observatorio SENAMHI.
-- Periodo: enero de 2023 a diciembre de 2024.
-- 24 estaciones meteorologicas.
-- Costa: 5 estaciones.
-- Sierra: 13 estaciones.
-- Selva: 6 estaciones.
-
-### Archivos principales
-
-- data/config/estaciones_senamhi.csv
-- data/processed/clima_regional_senamhi.csv
-- etl/ingesta_regional.py
-- docs/diccionario_regional.md
-
-### Instrucciones de ejecucion
-
-Desde la raiz del repositorio:
-
-    pip install -r requirements.txt
-    python comparacion_climatica.py
-    python cobertura_regional.py
-    python validar_regional.py
-    python -m unittest discover -s tests
-
-Estos comandos permiten reproducir el analisis desde
-el CSV incluido en el repositorio, sin nuevas descargas.
-
-Para reconstruir la base desde los registros diarios
-originales almacenados en cache:
-
-    python reconstruir_regional.py
-
-La reconstruccion requiere los archivos diarios locales.
-
-### Resultados de validacion
-
-- 600 registros regionales.
-- 300 comparaciones interanuales.
-- 516 registros con precipitacion valida.
-- 100% de coincidencia temporal con NOAA e IGP.
-- Sin duplicados.
-- 9 pruebas automatizadas aprobadas.
-
-La reproduccion del analisis fue comprobada desde
-una copia limpia del repositorio.
-
-### Limitaciones
-
-- Callao no presenta observaciones.
-- Una estacion no representa todo un departamento.
-- La clasificacion geografica es aproximada.
-- Los datos faltantes no se reemplazan por cero.
-- Se calculan diferencias interanuales, no anomalias
-  climatologicas respecto a una normal historica.
-- El permiso de publicacion publica de los datos
-  no ha sido confirmado.
 
 ---
 
