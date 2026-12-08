@@ -11,6 +11,12 @@ BASE_URL = "https://servicios.senamhi.gob.pe/api/station/stations"
 
 RUTA_RAW = Path("data/raw/senamhi")
 
+RUTA_CACHE = RUTA_RAW / "cache"
+RUTA_PROCESADOS = Path("data/processed")
+
+PERIODO_INICIO = "201701"
+PERIODO_FIN = "202611"
+
 DEPARTAMENTOS = {
     "01": "Amazonas",
     "02": "Ancash",
@@ -202,6 +208,13 @@ def calcular_indicadores_mensuales(registros):
         "HUMEDAD_RELATIVA"
     ]
 
+    # T: traza de precipitacion menor de 0.1 mm.
+    # Se aproxima mediante el punto medio: 0.05 mm.
+    if "PRECIPITACION" in df.columns:
+        df["PRECIPITACION"] = df["PRECIPITACION"].replace(
+            "T", 0.05
+        )
+
     for variable in variables:
         if variable not in df.columns:
             df[variable] = float("nan")
@@ -368,6 +381,123 @@ def calcular_indicadores_departamentales(datos):
     )
 
     return regional.round(2)
+
+
+def obtener_registros_con_cache(codigo_estacion, periodo):
+    """Recupera datos locales o los descarga de SENAMHI."""
+
+    carpeta = RUTA_CACHE / str(codigo_estacion)
+    carpeta.mkdir(parents=True, exist_ok=True)
+
+    archivo = carpeta / f"{periodo}.csv"
+
+    # Si ya existe, no volvemos a consultar SENAMHI
+    if archivo.exists():
+        return pd.read_csv(
+            archivo,
+            dtype={"stationId": str}
+        )
+
+    # Descargar si todavia no existe
+    registros = obtener_registros(
+        codigo_estacion, periodo
+    )
+
+    if not registros.empty:
+        temporal = archivo.with_suffix(".tmp")
+
+        registros.to_csv(temporal, index=False)
+        temporal.replace(archivo)
+
+    time.sleep(2)
+
+    return registros
+
+
+def descargar_historico(inicio, fin, max_consultas=10):
+    """Descarga datos historicos con almacenamiento local."""
+
+    piloto = pd.read_csv(
+        RUTA_RAW / "piloto_nacional.csv",
+        dtype={"stationId": str}
+    )
+
+    estaciones = piloto[
+        ["stationId", "departamento", "estacion"]
+    ].drop_duplicates()
+
+    resultados = []
+    consultas = 0
+
+    for _, estacion in estaciones.iterrows():
+
+        codigo = estacion["stationId"]
+        departamento = estacion["departamento"]
+        nombre = estacion["estacion"]
+
+        print(f"\n{departamento} - {nombre}")
+
+        try:
+            periodos = obtener_periodos(codigo)
+            time.sleep(2)
+
+            periodos = [
+                p for p in periodos
+                if inicio <= p <= fin
+            ]
+
+            for periodo in periodos:
+
+                archivo = (
+                    RUTA_CACHE / codigo / f"{periodo}.csv"
+                )
+
+                if not archivo.exists():
+
+                    if consultas >= max_consultas:
+                        continue
+
+                    consultas += 1
+
+                print(f"Procesando {periodo}")
+
+                registros = obtener_registros_con_cache(
+                    codigo, periodo
+                )
+
+                mensual = calcular_indicadores_mensuales(
+                    registros
+                )
+
+                if not mensual.empty:
+                    mensual["departamento"] = departamento
+                    mensual["estacion"] = nombre
+
+                    resultados.append(mensual)
+
+        except (
+            requests.RequestException,
+            ValueError,
+            KeyError
+        ) as error:
+
+            print("Error:", error)
+
+            respuesta = getattr(error, "response", None)
+
+            if respuesta is not None:
+                if respuesta.status_code in (403, 429):
+                    print("Descarga detenida por restriccion")
+                    break
+
+            time.sleep(2)
+
+    print("Consultas nuevas de registros:", consultas)
+
+    if not resultados:
+        return pd.DataFrame()
+
+    return pd.concat(resultados, ignore_index=True)
 
 
 def main():
