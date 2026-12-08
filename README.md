@@ -261,12 +261,6 @@ El pipeline consolidó **600 registros mensuales** (enero de 2023 a diciembre de
 
 ---
 
-<div align="center">
-
-**Universidad Nacional Agraria La Molina** · Lenguaje de Programación II · Grupo 5 · 2026-II
-
-</div>
-
 ## Reproduccion del componente regional SENAMHI
 
 ### Datos utilizados
@@ -328,3 +322,9 @@ una copia limpia del repositorio.
 - El permiso de publicacion publica de los datos
   no ha sido confirmado.
 
+
+<div align="center">
+
+**Universidad Nacional Agraria La Molina** · Lenguaje de Programación II · Grupo 5 · 2026-II
+
+</div>
