@@ -85,3 +85,13 @@ python comparacion_climatica.py
 - No se puede establecer causalidad solamente con estas diferencias.
 - Pendiente confirmar condiciones de redistribucion de SENAMHI.
 - Pendiente incorporar una referencia climatologica adecuada.
+
+## Aviso oficial del Observatorio SENAMHI
+
+- Fecha de consulta: 08/12/2026.
+- Los datos se proporcionan sin control de calidad.
+- Su uso es responsabilidad de quien los descarga.
+- S/D significa sin datos.
+- T significa precipitacion menor de 0.1 mm/dia.
+- El proyecto aproxima las trazas a 0.05 mm.
+- Fuente: https://observatorio.senamhi.gob.pe/
