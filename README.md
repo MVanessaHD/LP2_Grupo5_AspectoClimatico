@@ -73,7 +73,7 @@ A partir de indicadores oceánicos y atmosféricos históricos (anomalías térm
 
 ### Flujo de procesamiento
 
-```
+```mermaid
 flowchart LR
     subgraph Fuentes["1. Fuentes Oficiales"]
         F1[🌐 NOAA CPC\nVientos alisios y TSM]
@@ -111,21 +111,47 @@ flowchart LR
 
 ## 📁 Estructura del repositorio
 
-```
-impacto-elnino-peru/
+## 📁 Estructura del repositorio
+
+```text
+LP2_Grupo5_AspectoClimatico/
 ├── data/
-│   ├── raw/                        # Datos crudos descargados de NOAA, IGP y SENAMHI
-│   └── processed/                  # Dataset limpio e integrado listo para análisis
+│   ├── config/
+│   │   └── estaciones_senamhi.csv              # Catálogo de las 24 estaciones y región natural
+│   ├── raw/                                    # Datos crudos de NOAA, IGP y caché local de SENAMHI
+│   └── processed/
+│       ├── indicadores_oceanicos_noaa_igp.csv  # Serie mensual oceánica y de vientos alisios
+│       ├── clima_regional_senamhi.csv          # Series mensuales departamentales (2023–2024)
+│       ├── comparacion_climatica_2024_2023.csv # Diferencias interanuales por departamento y mes
+│       ├── cobertura_regional_senamhi.csv      # Porcentaje de disponibilidad de datos por región
+│       └── dataset_peru_elnino.csv             # Dataset maestro integrado para el análisis
+├── docs/
+│   ├── diccionario_oceanico.md                 # Documentación de variables NOAA + IGP
+│   ├── diccionario_regional.md                 # Metodología y variables regionales SENAMHI
+│   └── integracion_regional.md                 # Guía de columnas y reglas de clasificación
 ├── etl/
-│   ├── ingesta_oceanica.py         # Módulo 1: Extracción NOAA + IGP
-│   ├── ingesta_regional.py         # Módulo 2: Extracción regional SENAMHI
-│   └── integracion_datos.py        # Módulo 3: Depuración, cruce y clasificación
-├── app/
-│   └── dashboard_regiones.py       # Módulo 4: App interactiva por departamentos
+│   ├── ingesta_oceanica.py                     # Extracción de vientos alisios, ONI e ICEN
+│   ├── ingesta_regional.py                     # Extracción y agregación mensual SENAMHI
+│   ├── integracion_datos.py                    # Cruce espacio-temporal y categorización
+│   └── resumen_eventos_historicos.py           # Comparativo de picos históricos de El Niño
 ├── images/
-│   └── logo_UNALM.png              # Logo institucional
-├── analisis_exploratorio.ipynb     # Notebook con análisis estadístico y pruebas
-└── README.md                       # Documentación del proyecto
+│   ├── logo_UNALM.png                          # Logo institucional de la portada
+│   ├── evolucion_oceanica_2023_2024.png        # Gráfico de ICEN, ONI y vientos alisios
+│   ├── impacto_departamentos_2024_2023.png     # Ranking departamental de lluvia y temperatura
+│   └── categorias_region_natural.png           # Distribución de impacto por región natural
+├── tests/
+│   ├── test_ingesta_oceanica.py                # Pruebas unitarias del módulo NOAA + IGP
+│   ├── test_ingesta_regional.py                # Pruebas unitarias del módulo SENAMHI
+│   └── test_integracion_datos.py               # Pruebas de integridad del dataset final
+├── clasificar_estaciones.py                    # Asignación de región natural (Costa, Sierra, Selva)
+├── cobertura_regional.py                       # Cálculo de cobertura de observaciones por región
+├── comparacion_climatica.py                    # Cálculo de diferencias interanuales 2024 vs. 2023
+├── descarga_prioritaria.py                     # Script de descarga controlada desde SENAMHI
+├── reconstruir_regional.py                     # Reconstrucción desde caché local sin internet
+├── validar_regional.py                         # Verificación de consistencia de tablas regionales
+├── analisis_exploratorio.ipynb                 # Cuaderno principal de análisis y visualización
+├── requirements.txt                            # Dependencias del proyecto en Python
+└── README.md                                   # Documentación general del repositorio
 
 ```
 
@@ -133,7 +159,7 @@ impacto-elnino-peru/
 
 Cada etapa del pipeline se desarrolla en su propia rama para evitar conflictos de código y mantener trazabilidad individual:
 
-```
+```mermaid
 gitGraph
     commit id: "init: estructura + README"
     branch feature/ingesta-noaa-igp
@@ -186,13 +212,54 @@ python app/dashboard_regiones.py
 
 ## 📊 Resultados y visualización regional
 
-*(Sección en actualización: aquí se incorporarán los hallazgos comparativos por departamento y las capturas de la aplicación interactiva una vez integrado el dataset final).*
+El pipeline consolidó **600 registros mensuales** (enero de 2023 a diciembre de 2024) para los **24 departamentos y el Callao**, logrando un **100 % de coincidencia temporal** con las series de NOAA e IGP, cero duplicados y **9 pruebas unitarias aprobadas**. De las 600 combinaciones departamento-mes, se obtuvieron **563 registros válidos** de temperatura máxima, **560** de temperatura mínima y **516** de precipitación acumulada (Callao se conserva en la estructura sin estación asignada).
+
+### 1. Evolución de índices oceánicos y vientos alisios (NOAA + IGP)
+
+<div align="center">
+  <img src="images/evolucion_oceanica_2023_2024.png" alt="Evolución Oceánica 2023-2024" width="820">
+</div>
+
+* **Desfase entre el calentamiento costero y el Pacífico Central:** El Índice Costero El Niño (**ICEN**, IGP) superó el umbral de evento débil (`+0.4 °C`) desde febrero de 2023 y escaló rápidamente hasta superar el umbral fuerte (`+1.7 °C`) entre abril y noviembre de 2023, alcanzando su pico máximo en **julio–agosto de 2023 (`~+2.9 °C`)**. En contraste, el índice **ONI** (NOAA, Niño 3.4) mostró un desarrollo más gradual y alcanzó su máximo recién en **noviembre–diciembre de 2023 (`~+2.0 °C`)**.
+* **Debilitamiento y recuperación de los vientos alisios:** El índice promedio de vientos alisios a 850 mb descendió desde `10.0` (enero de 2023) hasta sus valores mínimos de **`3.4 – 3.6` en octubre–noviembre de 2023**, coincidiendo con la fase madura del calentamiento en el Pacífico Central. Durante 2024, el ICEN descendió hasta valores negativos (`~-1.0 °C` en junio de 2024) mientras los vientos alisios recuperaron intensidad (`8.9 – 10.0` en el segundo semestre).
+
+---
+
+### 2. Variación interanual de precipitación y temperatura por departamento (2024 vs. 2023)
+
+<div align="center">
+  <img src="images/impacto_departamentos_2024_2023.png" alt="Impacto por Departamentos" width="850">
+</div>
+
+* **Contraste en precipitaciones (`dif_precip_mm`):** Al comparar el promedio mensual de 2024 frente a 2023, la costa norte y la sierra norte registraron las mayores reducciones de lluvia tras el retiro de El Niño Costero de 2023, destacando **Tumbes (`-60 mm/mes`)**, **Cajamarca (`-59 mm/mes`)**, **Lambayeque (`-49 mm/mes`)** y **La Libertad (`-44 mm/mes`)**, junto con reducciones en la selva centro-sur (**Madre de Dios `-47 mm/mes`**, **Ucayali `-39 mm/mes`**, **San Martín `-36 mm/mes`**). Por el contrario, se observaron fuertes incrementos en la selva norte (**Loreto `+98 mm/mes`**, **Amazonas `+41 mm/mes`**) y una recuperación hídrica en la sierra centro-sur (**Huancavelica `+29 mm/mes`**, **Puno `+27 mm/mes`**).
+* **Comportamiento térmico (`dif_tmax_c`):** Mientras **20 de los 24 departamentos** evaluados presentaron temperaturas máximas promedio más altas en 2024 que en 2023 —encabezados por **Tumbes (`+1.35 °C`)**, **San Martín (`+0.84 °C`)** y **Cajamarca (`+0.84 °C`)**—, únicamente cuatro departamentos costeros mostraron un enfriamiento diurno asociado a la normalización térmica del mar: **Lima (`-1.75 °C`)**, **Ica (`-1.75 °C`)**, **Piura (`-1.16 °C`)** y **Áncash (`-0.23 °C`)**.
+
+---
+
+### 3. Clasificación de cambios de precipitación por región natural
+
+<div align="center">
+  <img src="images/categorias_region_natural.png" alt="Categorías por Región Natural" width="750">
+</div>
+
+* **Predominio del déficit relativo frente a 2023:** Entre los meses-departamento con comparación válida (referencia `2023 >= 10 mm`), la categoría **`Déficit relativo de lluvias`** (caída $\ge 20\%$) supera al **`Exceso relativo de lluvias`** (aumento $\ge 20\%$) en las tres regiones naturales: **Sierra** (41 frente a 33 casos en 13 estaciones), **Selva** (23 frente a 15 casos en 6 estaciones) y **Costa** (12 frente a 3 casos en 5 estaciones).
+* **Peso de los meses secos y datos faltantes (`Sin comparación`):** En la **Costa**, aproximadamente el **75 %** de los meses-departamento cae en `Sin comparación` debido a que los meses secos de 2023 no superan el umbral mínimo de `10 mm` exigido para calcular variaciones porcentuales sin distorsiones, sumado a vacíos puntuales en los registros diarios de SENAMHI.
+
+---
 
 ## ✅ Conclusiones
 
-*(Se completará tras el análisis comparativo de los episodios históricos de El Niño en los departamentos del Perú).*
+1. **Asincronía oceánica con impacto territorial diferenciado:** El calentamiento anómalo frente al litoral peruano (`ICEN`) precedió en casi cuatro meses al pico del Pacífico Central (`ONI`), explicando por qué el mayor exceso de lluvias en la costa norte ocurrió en 2023 y su disipación en 2024 generó caídas interanuales de hasta `-60 mm/mes` en Tumbes y `-49 mm/mes` en Lambayeque.
+2. **Compensación hídrica en la sierra sur y contraste amazónico:** Mientras el norte costero redujo sus lluvias en 2024, departamentos altoandinos como **Puno (`+27 mm/mes`)** y **Huancavelica (`+29 mm/mes`)** revirtieron el déficit hídrico registrado durante 2023, evidenciando el comportamiento opuesto que El Niño induce entre la costa norte y el altiplano sur.
+3. **Enfriamiento costero frente a persistencia cálida en el interior:** La transición del `ICEN` hacia condiciones neutras/frías en 2024 redujo de inmediato las temperaturas máximas en **Lima (`-1.75 °C`)**, **Ica (`-1.75 °C`)** y **Piura (`-1.16 °C`)**, mientras que la selva y la sierra mantuvieron promedios térmicos superiores al año previo.
+4. **Reproducibilidad y calidad del flujo ETL:** La integración automatizada de NOAA, IGP y SENAMHI mediante llaves estandarizadas (`anio_mes`, `departamento`), respaldo en caché local y pruebas unitarias (`unittest`) garantiza un dataset auditado y reproducible sin depender de consultas en vivo.
 
-**Universidad Nacional Agraria La Molina** · Lenguaje de Programación II · Grupo 5 · 2026-II
+### ⚠️ Alcance y limitaciones metodológicas
+
+* **Representatividad muestral:** Cada departamento está representado por una estación meteorológica seleccionada en SENAMHI (5 en Costa, 13 en Sierra y 6 en Selva; Callao no cuenta con estación), por lo que los promedios describen dicha muestra y no la totalidad territorial de cada región.
+* **Diferencias interanuales vs. anomalías climatológicas:** Las variaciones calculadas comparan 2024 contra 2023 (`valor_2024 - valor_2023`) y no respecto a una normal climatológica histórica de 30 años; los valores faltantes (`NaN`) se conservan sin imputación y las trazas (`T`) se aproximan a `0.05 mm`.
+
+---
 
 ## Reproduccion del componente regional SENAMHI
 
@@ -255,3 +322,10 @@ una copia limpia del repositorio.
 - El permiso de publicacion publica de los datos
   no ha sido confirmado.
 
+---
+
+<div align="center">
+
+**Universidad Nacional Agraria La Molina** · Lenguaje de Programación II · Grupo 5 · 2026-II
+
+</div>
