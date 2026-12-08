@@ -95,3 +95,53 @@ python comparacion_climatica.py
 - T significa precipitacion menor de 0.1 mm/dia.
 - El proyecto aproxima las trazas a 0.05 mm.
 - Fuente: https://observatorio.senamhi.gob.pe/
+
+## Alcance definitivo del analisis regional
+
+El periodo de estudio comprende enero de 2023 a diciembre de 2024.
+
+Se utilizaron 24 estaciones meteorologicas, una por cada
+departamento con disponibilidad de datos. Callao se conserva
+en la estructura de la base, pero no presenta mediciones.
+
+Las estaciones utilizadas se encuentran identificadas en:
+data/config/estaciones_senamhi.csv
+
+La comparacion climatica se realiza mediante diferencias
+interanuales entre el mismo mes de 2024 y 2023.
+
+Diferencia = valor de 2024 - valor de 2023.
+
+Estas diferencias no constituyen anomalias climatologicas
+respecto a una normal historica.
+
+## Validacion final
+
+- 600 registros regionales.
+- 300 registros de comparacion interanual.
+- 24 meses de estudio.
+- Sin duplicados por departamento y periodo.
+- 100% de coincidencia temporal con NOAA e IGP.
+- 277 diferencias validas de temperatura maxima.
+- 274 diferencias validas de temperatura minima.
+- 240 diferencias validas de precipitacion.
+
+## Reproduccion del analisis
+
+Desde la raiz del repositorio:
+
+python comparacion_climatica.py
+python validar_regional.py
+python -m unittest discover -s tests
+
+La comparacion puede reproducirse sin nuevas consultas a SENAMHI.
+La reconstruccion desde datos diarios requiere la cache local.
+
+## Limitaciones
+
+Una estacion no representa necesariamente todo el departamento.
+Los datos faltantes se conservan sin imputacion.
+El analisis es exploratorio y no demuestra causalidad.
+No se dispone de una normal climatologica historica.
+El permiso de publicacion publica de los datos no ha sido confirmado.
+
