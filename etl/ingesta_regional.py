@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 import requests
-
+import time
 
 BASE_URL = "https://servicios.senamhi.gob.pe/api/station/stations"
 
@@ -93,6 +93,281 @@ def obtener_estaciones():
     df = df[columnas]
 
     return df
+
+
+def seleccionar_estaciones(estaciones):
+    """Selecciona estaciones candidatas para el analisis."""
+
+    categorias = [
+        "CLIMATOLOGICA ORDINARIA",
+        "METEREOLOGICA AGRICOLA PRINCIPAL"
+    ]
+
+    seleccionadas = estaciones[
+        estaciones["categoryDescription"].isin(categorias)
+    ].copy()
+
+    seleccionadas = seleccionadas.sort_values(
+        ["departamento", "name", "stationId"]
+    )
+
+    return seleccionadas
+
+
+def obtener_registros(codigo_estacion, periodo):
+    """Descarga los registros diarios de una estacion."""
+
+    url = (
+        "https://servicios.senamhi.gob.pe/api/station/"
+        f"stations/{codigo_estacion}/readings"
+    )
+
+    respuesta = requests.get(
+        url,
+        params={"period": periodo},
+        timeout=60
+    )
+
+    respuesta.raise_for_status()
+
+    contenido = respuesta.json()
+
+    if contenido.get("status") is not True:
+        raise ValueError("Respuesta incorrecta de SENAMHI")
+
+    datos = contenido.get("data")
+
+    if not isinstance(datos, dict):
+        raise ValueError("Formato de datos inesperado")
+
+    filas = []
+
+    for registro in datos.get("readings", []):
+        fila = {
+            "stationId": codigo_estacion,
+            "fecha": registro["date"]
+        }
+
+        for variable in registro["values"]:
+            fila[variable["column"]] = variable["value"]
+
+        filas.append(fila)
+
+    return pd.DataFrame(filas)
+
+
+def obtener_periodos(codigo_estacion):
+    """Obtiene los meses disponibles de una estacion."""
+
+    url = (
+        "https://servicios.senamhi.gob.pe/api/station/"
+        f"stations/{codigo_estacion}/periods"
+    )
+
+    respuesta = requests.get(url, timeout=60)
+    respuesta.raise_for_status()
+
+    contenido = respuesta.json()
+
+    if contenido.get("status") is not True:
+        raise ValueError("Respuesta incorrecta de SENAMHI")
+
+    datos = contenido.get("data")
+
+    if not isinstance(datos, list):
+        raise ValueError("Formato de periodos inesperado")
+
+    periodos = sorted(set(
+        registro["id"] for registro in datos
+    ))
+
+    return periodos
+
+
+def calcular_indicadores_mensuales(registros):
+    """Transforma registros diarios en indicadores mensuales."""
+
+    if registros.empty:
+        return pd.DataFrame()
+
+    df = registros.copy()
+
+    df["fecha"] = pd.to_datetime(df["fecha"])
+    df["anio_mes"] = df["fecha"].dt.strftime("%Y-%m")
+
+    variables = [
+        "TEMPERATURA_MAXIMA",
+        "TEMPERATURA_MINIMA",
+        "PRECIPITACION",
+        "HUMEDAD_RELATIVA"
+    ]
+
+    for variable in variables:
+        if variable not in df.columns:
+            df[variable] = float("nan")
+
+        df[variable] = pd.to_numeric(
+            df[variable], errors="coerce"
+        )
+
+    # Evitar contar dos veces una misma fecha
+    df = df.drop_duplicates(
+        subset=["stationId", "fecha"]
+    )
+
+    mensual = df.groupby(
+        ["stationId", "anio_mes"]
+    ).agg(
+        tmax_c=("TEMPERATURA_MAXIMA", "mean"),
+        tmin_c=("TEMPERATURA_MINIMA", "mean"),
+        precip_mm=("PRECIPITACION",
+                   lambda x: x.sum(min_count=1)),
+        humedad_pct=("HUMEDAD_RELATIVA", "mean"),
+        dias_tmax=("TEMPERATURA_MAXIMA", "count"),
+        dias_tmin=("TEMPERATURA_MINIMA", "count"),
+        dias_precip=("PRECIPITACION", "count"),
+        dias_humedad=("HUMEDAD_RELATIVA", "count")
+    ).reset_index()
+
+    mensual["dias_mes"] = pd.to_datetime(
+        mensual["anio_mes"] + "-01"
+    ).dt.days_in_month
+
+    # Exigir al menos 80% de dias validos
+    controles = {
+        "tmax_c": "dias_tmax",
+        "tmin_c": "dias_tmin",
+        "humedad_pct": "dias_humedad"
+    }
+
+    for variable, dias in controles.items():
+        insuficiente = (
+            mensual[dias] / mensual["dias_mes"] < 0.8
+        )
+        mensual.loc[insuficiente, variable] = float("nan")
+
+    # La lluvia acumulada exige todos los dias
+    incompleto = (
+        mensual["dias_precip"] < mensual["dias_mes"]
+    )
+    mensual.loc[incompleto, "precip_mm"] = float("nan")
+
+    return mensual.round(2)
+
+
+def descargar_datos_nacionales(periodo, max_estaciones=3):
+    """Realiza una extraccion piloto por departamento."""
+
+    estaciones = seleccionar_estaciones(
+        obtener_estaciones()
+    )
+
+    seleccionadas = (
+        estaciones.groupby("departamento")
+        .head(max_estaciones)
+    )
+
+    resultados = []
+
+    total = len(seleccionadas)
+
+    for numero, (_, estacion) in enumerate(
+        seleccionadas.iterrows(), start=1
+    ):
+        codigo = estacion["stationId"]
+        nombre = estacion["name"]
+        departamento = estacion["departamento"]
+
+        print(
+            f"[{numero}/{total}] "
+            f"{departamento} - {nombre}"
+        )
+
+        try:
+            periodos = obtener_periodos(codigo)
+
+            if periodo in periodos:
+                registros = obtener_registros(
+                    codigo, periodo
+                )
+
+                mensual = calcular_indicadores_mensuales(
+                    registros
+                )
+
+                if not mensual.empty:
+                    mensual["departamento"] = departamento
+                    mensual["estacion"] = nombre
+
+                    resultados.append(mensual)
+
+            else:
+                print("Periodo no disponible")
+
+        except (
+            requests.RequestException,
+            ValueError,
+            KeyError
+        ) as error:
+            print("Error:", error)
+
+            respuesta = getattr(error, "response", None)
+
+            if respuesta is not None:
+                if respuesta.status_code in (403, 429):
+                    print("Descarga detenida por restriccion")
+                    break
+
+        finally:
+            time.sleep(2)
+
+    if not resultados:
+        return pd.DataFrame()
+
+    return pd.concat(resultados, ignore_index=True)
+
+
+def calcular_indicadores_departamentales(datos):
+    """Agrupa los indicadores mensuales por departamento."""
+
+    regional = datos.groupby(
+        ["anio_mes", "departamento"]
+    ).agg(
+        tmax_c=("tmax_c", "mean"),
+        tmin_c=("tmin_c", "mean"),
+        precip_mm=("precip_mm", "mean"),
+        humedad_pct=("humedad_pct", "mean"),
+        n_estaciones=("stationId", "nunique"),
+        n_estaciones_tmax=("tmax_c", "count"),
+        n_estaciones_tmin=("tmin_c", "count"),
+        n_estaciones_precip=("precip_mm", "count"),
+        n_estaciones_humedad=("humedad_pct", "count")
+    ).reset_index()
+
+    indice = pd.MultiIndex.from_product(
+        [
+            sorted(datos["anio_mes"].unique()),
+            DEPARTAMENTOS.values()
+        ],
+        names=["anio_mes", "departamento"]
+    )
+
+    regional = (
+        regional.set_index(["anio_mes", "departamento"])
+        .reindex(indice)
+        .reset_index()
+    )
+
+    columnas_conteo = [
+        c for c in regional.columns
+        if c.startswith("n_estaciones")
+    ]
+
+    regional[columnas_conteo] = (
+        regional[columnas_conteo].fillna(0).astype(int)
+    )
+
+    return regional.round(2)
 
 
 def main():
