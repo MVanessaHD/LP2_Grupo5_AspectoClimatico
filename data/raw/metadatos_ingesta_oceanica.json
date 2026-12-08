@@ -1,0 +1,65 @@
+[
+  {
+    "fuente": "NOAA CPC - wpac850",
+    "url": "https://www.cpc.ncep.noaa.gov/data/indices/wpac850",
+    "fecha_consulta": "2026-12-08 10:04:47",
+    "parametros": {},
+    "condiciones_uso": "NOAA Climate Prediction Center (Dominio público del Gobierno de EE. UU.).",
+    "estado": "OK",
+    "detalle": "12522 caracteres"
+  },
+  {
+    "fuente": "NOAA CPC - cpac850",
+    "url": "https://www.cpc.ncep.noaa.gov/data/indices/cpac850",
+    "fecha_consulta": "2026-12-08 10:04:48",
+    "parametros": {},
+    "condiciones_uso": "NOAA Climate Prediction Center (Dominio público del Gobierno de EE. UU.).",
+    "estado": "OK",
+    "detalle": "12522 caracteres"
+  },
+  {
+    "fuente": "NOAA CPC - epac850",
+    "url": "https://www.cpc.ncep.noaa.gov/data/indices/epac850",
+    "fecha_consulta": "2026-12-08 10:04:49",
+    "parametros": {},
+    "condiciones_uso": "NOAA Climate Prediction Center (Dominio público del Gobierno de EE. UU.).",
+    "estado": "OK",
+    "detalle": "12522 caracteres"
+  },
+  {
+    "fuente": "NOAA CPC - sstoi.indices",
+    "url": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+    "fecha_consulta": "2026-12-08 10:04:50",
+    "parametros": {},
+    "condiciones_uso": "NOAA Climate Prediction Center (Dominio público del Gobierno de EE. UU.).",
+    "estado": "OK",
+    "detalle": "39418 caracteres"
+  },
+  {
+    "fuente": "NOAA CPC - oni.ascii.txt",
+    "url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+    "fecha_consulta": "2026-12-08 10:04:51",
+    "parametros": {},
+    "condiciones_uso": "NOAA Climate Prediction Center (Dominio público del Gobierno de EE. UU.).",
+    "estado": "OK",
+    "detalle": "23075 caracteres"
+  },
+  {
+    "fuente": "IGP - Portal Índices",
+    "url": "http://met.igp.gob.pe/variabclim/indices.html",
+    "fecha_consulta": "2026-12-08 10:04:51",
+    "parametros": {},
+    "condiciones_uso": "Instituto Geofísico del Perú (IGP) — Monitoreo oficial ENFEN. Uso libre con atribución.",
+    "estado": "OK",
+    "detalle": "12431 caracteres"
+  },
+  {
+    "fuente": "IGP - Archivo ICEN",
+    "url": "http://met.igp.gob.pe/datos/ICEN.txt",
+    "fecha_consulta": "2026-12-08 10:04:51",
+    "parametros": {},
+    "condiciones_uso": "Instituto Geofísico del Perú (IGP) — Monitoreo oficial ENFEN. Uso libre con atribución.",
+    "estado": "OK",
+    "detalle": "15862 caracteres"
+  }
+]
