@@ -48,8 +48,6 @@ A partir de indicadores oceánicos y atmosféricos históricos (anomalías térm
 
 * 📊 **Cuantificar el impacto territorial**, clasificando anomalías regionales (exceso de lluvias, déficit hídrico/sequía, variaciones térmicas) y presentándolas en una vista interactiva.
 
-* 🌿 **Colaborar mediante GitHub Flow**, desarrollando cada etapa del pipeline en ramas independientes integradas vía *Pull Requests*.
-
 ## 🛰️ Fuentes de información
 
 | Fuente | Institución | Variables extraídas | Granularidad | 
